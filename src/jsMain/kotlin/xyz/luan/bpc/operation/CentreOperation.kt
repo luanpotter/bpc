@@ -10,7 +10,7 @@ enum class CentreOperation(
     SQUARE("square") {
         override fun process(value: Double): Double = value * value
     },
-    TRIANGLE("triangle") {
+    DIAMOND("diamond") {
         override fun process(value: Double): Double = inverse(value)
     },
     ROUND_1("round1") {

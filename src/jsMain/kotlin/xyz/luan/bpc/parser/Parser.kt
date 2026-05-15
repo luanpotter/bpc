@@ -43,15 +43,32 @@ object Parser {
             if (parts.size != 2) {
                 context.fail("Invalid marking input: $it (needs two elements)")
             }
-            val key = parseDouble(context, parts[0])
+            val key = parseNumber(context, parts[0])
             val value = MarkingOperation.parse(context, parts[1])
             key to value
         }
     }
 
     fun parseDouble(context: ParsingContext, input: String): Double {
-        return input.toDoubleOrNull()
+        return input.trim().toDoubleOrNull()
             ?: context.fail("Invalid numeric input: $input on ${context.name}")
+    }
+
+    fun parseNumber(context: ParsingContext, input: String): Double {
+        val segments = input.split('/')
+        return when (segments.size) {
+            0 -> context.fail("Invalid numeric input: (empty) on ${context.name}")
+            1 -> parseDouble(context, input)
+            2 -> {
+                val num = parseDouble(context, segments[0])
+                val den = parseDouble(context, segments[1])
+                if (den == 0.0) {
+                    context.fail("Division by zero in fraction: $input on ${context.name}")
+                }
+                num / den
+            }
+            else -> context.fail("Invalid numeric input: $input on ${context.name}")
+        }
     }
 
     fun parseCircle(context: ParsingContext, input: String): Circle? {
@@ -65,9 +82,9 @@ object Parser {
     fun parseInput(context: ParsingContext, input: String): Step {
         for (op in StepOperation.entries) {
             if (input.startsWith(op.symbol)) {
-                return Step(op, parseDouble(context, input.removePrefix(op.symbol)))
+                return Step(op, parseNumber(context, input.removePrefix(op.symbol)))
             }
         }
-        return Step(StepOperation.PLUS, parseDouble(context, input))
+        return Step(StepOperation.PLUS, parseNumber(context, input))
     }
 }
